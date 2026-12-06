@@ -37,8 +37,7 @@ public:
     }
 
     void showSuccess(const string& msg) const {
-        // Change "[OK] " to ">> Done: " in Step 6 (branch new-look)
-        cout << "[OK] " << msg << endl;
+        cout << ">> Done: " << msg << endl;
     }
 
     void showError(const string& msg) const {
