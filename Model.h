@@ -64,7 +64,7 @@ private:
 public:
     DVD(int i, std::string t, int m) : Item(i, std::move(t)), minutes(m) {}
     std::string type() const override { return "DVD"; }
-    int loanDays() const override { return 3; }
+    int loanDays() const override { return 5; }
     std::string details() const override {
         return "(" + std::to_string(minutes) + " min)";
     }
