@@ -3,46 +3,39 @@
 
 #include <iostream>
 #include <string>
-using namespace std;
+#include <utility>
 
-// ===== MODEL: Member A completes every TODO. No cin/cout here, except in operator<<. =====
-
-class Item { // abstract base class
+class Item {
 protected:
     int id;
-    string title;
+    std::string title;
     bool borrowed;
 
 public:
-    Item(int i, string t) { id = i; title = t; borrowed = false; }
-    virtual ~Item() {}
+    Item(int i, std::string t) : id(i), title(std::move(t)), borrowed(false) {}
+    virtual ~Item() = default;
 
     int getId() const { return id; }
-    string getTitle() const { return title; }
+    std::string getTitle() const { return title; }
     bool isBorrowed() const { return borrowed; }
 
     bool borrow() {
-        if (borrowed) {
-            return false;
-        }
+        if (borrowed) return false;
         borrowed = true;
         return true;
     }
 
     bool giveBack() {
-        if (!borrowed) {
-            return false;
-        }
+        if (!borrowed) return false;
         borrowed = false;
         return true;
     }
 
-    virtual string type() const = 0; // "Book" or "DVD"
-    virtual int loanDays() const = 0; // Book: 14, DVD: 3 (5 in Step 6 branch dvd-loan)
-    virtual string details() const = 0; // Book: "by <author>", DVD: "(<minutes> min)"
+    virtual std::string type() const = 0;
+    virtual int loanDays() const = 0;
+    virtual std::string details() const = 0;
 
-    // prints: [1] Book: OOP Made Easy by S. Malik - Available
-    friend ostream& operator<<(ostream& out, const Item& item) {
+    friend std::ostream& operator<<(std::ostream& out, const Item& item) {
         out << "[" << item.id << "] "
             << item.type() << ": "
             << item.title << " "
@@ -54,13 +47,14 @@ public:
 
 class Book : public Item {
 private:
-    string author;
+    std::string author;
 
 public:
-    Book(int i, string t, string a) : Item(i, t) { author = a; }
-    string type() const override { return "Book"; }
+    Book(int i, std::string t, std::string a)
+        : Item(i, std::move(t)), author(std::move(a)) {}
+    std::string type() const override { return "Book"; }
     int loanDays() const override { return 14; }
-    string details() const override { return "by " + author; }
+    std::string details() const override { return "by " + author; }
 };
 
 class DVD : public Item {
@@ -68,49 +62,47 @@ private:
     int minutes;
 
 public:
-    DVD(int i, string t, int m) : Item(i, t) { minutes = m; }
-    string type() const override { return "DVD"; }
-    int loanDays() const override { return 3; } // Change to 5 in Step 6 (branch dvd-loan)
-    string details() const override { return "(" + to_string(minutes) + " min)"; }
+    DVD(int i, std::string t, int m) : Item(i, std::move(t)), minutes(m) {}
+    std::string type() const override { return "DVD"; }
+    int loanDays() const override { return 3; }
+    std::string details() const override {
+        return "(" + std::to_string(minutes) + " min)";
+    }
 };
 
 class Library {
 private:
-    Item* items[20]; // each item is created with new and owned by the library
+    Item* items[20];
     int count;
-    int nextId; // ids start from 1
+    int nextId;
 
 public:
-    Library() {
-        count = 0;
-        nextId = 1;
-        for (int i = 0; i < 20; ++i) {
-            items[i] = nullptr;
-        }
-    }
+    Library() : items{}, count(0), nextId(1) {}
+
+    Library(const Library&) = delete;
+    Library& operator=(const Library&) = delete;
 
     ~Library() {
         for (int i = 0; i < count; ++i) {
             delete items[i];
-            items[i] = nullptr;
         }
     }
 
-    int addBook(string title, string author) {
+    int addBook(std::string title, std::string author) {
         if (count >= 20) {
             return -1;
         }
         int id = nextId++;
-        items[count++] = new Book(id, title, author);
+        items[count++] = new Book(id, std::move(title), std::move(author));
         return id;
     }
 
-    int addDVD(string title, int minutes) {
+    int addDVD(std::string title, int minutes) {
         if (count >= 20) {
             return -1;
         }
         int id = nextId++;
-        items[count++] = new DVD(id, title, minutes);
+        items[count++] = new DVD(id, std::move(title), minutes);
         return id;
     }
 
